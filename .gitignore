@@ -4,3 +4,4 @@
 
 # Maven build output
 /target/
+src/main/java/com/freshtrack/ui/FreshTrack.code-workspace
