@@ -31,6 +31,8 @@ One row per **leg**. Rows with the same `scenario` value form one journey, in `l
 | `leg_type` | text | `Open truck`, `Refrigerated truck`, `Warehouse` or `Cold room` |
 | `leg_hours` | whole number | How many hours the leg lasts |
 
+`ResultsExporter.read` loads the **first** scenario in the file. Its rows must be in `leg_order` (1, 2, 3, ...). It rejects a row with the wrong number of columns, an unknown `leg_kind` or `leg_type`, a `leg_hours` that is not a whole number above 0, or a `leg_order` out of sequence, and names the line number in the error.
+
 ## Exported results (`results/<name>.csv`)
 
 Written by `ResultsExporter.write`. One row per simulated hour. The `results/` folder is git-ignored.
@@ -40,3 +42,5 @@ Written by `ResultsExporter.write`. One row per simulated hour. The `results/` f
 | `hour` | whole number | Hours since the start (0 = start) |
 | `temperature_c` | decimal | Temperature during that hour in °C |
 | `freshness` | decimal | Freshness from 100 (fresh) to 0 (spoiled) |
+
+Decimals are rounded to at most 2 places, e.g. `0,25.0,100.0` or `3,28.46,97.12`.
