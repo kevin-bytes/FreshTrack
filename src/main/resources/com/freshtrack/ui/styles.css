@@ -1,10 +1,408 @@
-/* Shared look for all FreshTrack screens. Owner area: ui */
+/*
+ * FreshTrack dark dashboard theme. Owner area: ui
+ *
+ * JavaFX CSS works like web CSS, but property names start with -fx-.
+ * A rule ".card { ... }" styles every node with getStyleClass().add("card").
+ *
+ * Colour palette (change these to re-theme the whole app):
+ *   #0d1117  page background        #161b26  cards         #1f2735  inputs
+ *   #263041  lines and tracks       #e6edf3  main text     #8b97a8  muted text
+ *   #3ddc97  green (good)           #f5b942  amber         #ff6b6b  red (bad)
+ *   #4da3ff  blue (cold chain)
+ */
+
+/* ---------- Whole window ---------- */
 .root {
     -fx-font-family: "System";
     -fx-font-size: 14px;
+    -fx-background-color: #0d1117;
+    -fx-accent: #3ddc97;          /* colour of selected and focused things */
+    -fx-focus-color: #3ddc97;
+    -fx-faint-focus-color: transparent;
 }
 
+.label {
+    -fx-text-fill: #e6edf3;
+}
+
+.muted {
+    -fx-text-fill: #8b97a8;
+}
+
+.error {
+    -fx-text-fill: #ff6b6b;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+    -fx-background-color: #1f2735;
+    -fx-text-fill: #e6edf3;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #263041;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    -fx-background-color: #10151f;
+    -fx-padding: 28 16 20 16;
+    -fx-spacing: 8;
+    -fx-pref-width: 220;
+    -fx-border-color: transparent #263041 transparent transparent;   /* line on the right */
+}
+
+.logo {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3ddc97;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8b97a8;
+    -fx-font-size: 15px;
+    -fx-alignment: center-left;
+    -fx-padding: 10 14;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {                /* mouse over the button */
+    -fx-background-color: #1a2130;
+    -fx-text-fill: #e6edf3;
+}
+
+.nav-active,
+.nav-active:hover {
+    -fx-background-color: #1e3a2f;
+    -fx-text-fill: #3ddc97;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Screens and layout ---------- */
 .screen {
-    -fx-padding: 24;
-    -fx-spacing: 12;
+    -fx-padding: 28 32;
+    -fx-spacing: 16;
+}
+
+.row {
+    -fx-spacing: 16;
+}
+
+.grid {
+    -fx-hgap: 16;
+    -fx-vgap: 16;
+}
+
+.title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    -fx-background-color: #161b26;
+    -fx-background-radius: 16;
+    -fx-border-color: #222a38;
+    -fx-border-radius: 16;
+    -fx-padding: 18;
+    -fx-spacing: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 20, 0, 0, 6);
+}
+
+.card:hover {
+    -fx-border-color: #2f3a4d;
+}
+
+.stat-card {
+    -fx-min-width: 150;
+    -fx-spacing: 4;
+}
+
+.card-title {
+    -fx-text-fill: #8b97a8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.card-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.card-heading {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.form-card {
+    -fx-spacing: 14;
+    -fx-min-width: 260;
+}
+
+.icon-badge {
+    -fx-background-color: #1f2735;
+    -fx-background-radius: 30;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-max-width: 48;
+    -fx-max-height: 48;
+}
+
+/* ---------- Form inputs ---------- */
+.field-label {
+    -fx-text-fill: #8b97a8;
+    -fx-font-size: 12px;
+}
+
+.slider-value {
+    -fx-text-fill: #3ddc97;
+    -fx-font-weight: bold;
+}
+
+.text-field,
+.combo-box {
+    -fx-background-color: #1f2735;
+    -fx-background-radius: 8;
+    -fx-text-fill: #e6edf3;
+    -fx-prompt-text-fill: #8b97a8;
+    -fx-padding: 6 8;
+}
+
+.text-field:focused,
+.combo-box:focused {
+    -fx-border-color: #3ddc97;
+    -fx-border-radius: 8;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #e6edf3;
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow {
+    -fx-background-color: #8b97a8;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #1f2735;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #1f2735;
+    -fx-text-fill: #e6edf3;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #263041;
+}
+
+.slider .track {
+    -fx-background-color: #263041;
+}
+
+.slider .thumb {
+    -fx-background-color: #3ddc97;
+}
+
+.tooltip {
+    -fx-background-color: #263041;
+    -fx-text-fill: #e6edf3;
+    -fx-font-size: 12px;
+}
+
+.primary {
+    -fx-background-color: #3ddc97;
+    -fx-text-fill: #0d1117;
+    -fx-font-weight: bold;
+}
+
+.primary:hover {
+    -fx-background-color: #5ae8ab;
+}
+
+.secondary {
+    -fx-background-color: transparent;
+    -fx-border-color: #3ddc97;
+    -fx-border-radius: 10;
+    -fx-text-fill: #3ddc97;
+}
+
+.secondary:hover {
+    -fx-background-color: #1e3a2f;
+}
+
+/* ---------- Progress bar ---------- */
+.progress-bar > .track {
+    -fx-background-color: #263041;
+    -fx-background-radius: 6;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: #3ddc97;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-padding: 5;
+}
+
+/* ---------- Gauge ---------- */
+.gauge-value {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Journey timeline ---------- */
+.timeline {
+    -fx-spacing: 8;
+    -fx-padding: 4 0 8 0;
+}
+
+.step {
+    -fx-background-color: #1f2735;
+    -fx-background-radius: 10;
+    -fx-padding: 8 14;
+    -fx-min-width: 90;
+}
+
+.step-name {
+    -fx-font-weight: bold;
+}
+
+.step-detail {
+    -fx-text-fill: #8b97a8;
+    -fx-font-size: 11px;
+}
+
+.step-done {
+    -fx-background-color: #1e3a2f;
+}
+
+.step-active {
+    -fx-background-color: #3ddc97;
+}
+
+.step-active .step-name,
+.step-active .step-detail {
+    -fx-text-fill: #0d1117;
+}
+
+.step-arrow {
+    -fx-text-fill: #8b97a8;
+    -fx-font-size: 18px;
+}
+
+/* ---------- Charts ---------- */
+.chart {
+    -fx-padding: 4;
+}
+
+.chart-title {
+    -fx-text-fill: #e6edf3;
+    -fx-font-size: 15px;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #263041;
+}
+
+.chart-alternative-row-fill {
+    -fx-fill: transparent;
+}
+
+.chart-vertical-zero-line,
+.chart-horizontal-zero-line {
+    -fx-stroke: #263041;
+}
+
+.axis {
+    -fx-tick-label-fill: #8b97a8;
+}
+
+.axis-label {
+    -fx-text-fill: #8b97a8;
+}
+
+.axis-tick-mark,
+.axis-minor-tick-mark {
+    -fx-stroke: #263041;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+}
+
+.chart-legend-item {
+    -fx-text-fill: #e6edf3;
+}
+
+/* Series colours: first series green, second series red. */
+.default-color0.chart-series-line {
+    -fx-stroke: #3ddc97;
+    -fx-stroke-width: 3px;
+}
+
+.default-color1.chart-series-line {
+    -fx-stroke: #ff6b6b;
+    -fx-stroke-width: 3px;
+}
+
+.default-color0.chart-legend-item-symbol,
+.default-color0.chart-bar {
+    -fx-background-color: #3ddc97;
+    -fx-bar-fill: #3ddc97;
+}
+
+.default-color1.chart-legend-item-symbol,
+.default-color1.chart-bar {
+    -fx-background-color: #ff6b6b;
+    -fx-bar-fill: #ff6b6b;
+}
+
+/* The temperature chart uses amber instead of green. */
+.temperature-chart .default-color0.chart-series-line {
+    -fx-stroke: #f5b942;
+}
+
+/* Comparison charts: open setup amber, cold chain blue (order is set in ComparisonScreen). */
+.compare-chart .default-color0.chart-series-line {
+    -fx-stroke: #f5b942;
+}
+
+.compare-chart .default-color1.chart-series-line {
+    -fx-stroke: #4da3ff;
+}
+
+.compare-chart .default-color0.chart-legend-item-symbol,
+.compare-chart .default-color0.chart-bar {
+    -fx-background-color: #f5b942;
+    -fx-bar-fill: #f5b942;
+}
+
+.compare-chart .default-color1.chart-legend-item-symbol,
+.compare-chart .default-color1.chart-bar {
+    -fx-background-color: #4da3ff;
+    -fx-bar-fill: #4da3ff;
+}
+
+/* Alerts (pop-up messages) */
+.dialog-pane {
+    -fx-background-color: #161b26;
+}
+
+.dialog-pane .label,
+.dialog-pane > .content.label {
+    -fx-text-fill: #e6edf3;
 }
