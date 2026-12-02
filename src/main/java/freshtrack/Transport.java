@@ -1,11 +1,17 @@
 package freshtrack;
 
-public class Transport {
+// A vehicle that carries produce. Each type of truck decides its own temperature.
+public abstract class Transport {
     private String name;
-    private double temperature;
-    public Transport(String name, double temperature) {
-        this.name = name; this.temperature = temperature;
+
+    public Transport(String name) {
+        this.name = name;
     }
-    public String getName() { return name; }
-    public double getTemperature() { return temperature; }
+
+    public String getName() {
+        return name;
+    }
+
+    // hourOfDay is 0-23. Each subclass gives its own temperature rule.
+    public abstract double getTemperature(int hourOfDay);
 }
