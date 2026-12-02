@@ -9,29 +9,18 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
 
-/**
- * Small drawn icons for produce, transport and storage. No image files are needed:
- * each icon is built from simple shapes (circles, ellipses) or an SVGPath, which is a
- * shape described by drawing commands such as "M2 10 L12 3" (Move to, Line to).
- *
- * Every method is static, so you call it on the class: Icons.produce("Tomato").
- * Each icon sits inside a round dark "badge" (the icon-badge style in styles.css).
- */
+/** Small drawn icons for produce, transport and storage. */
 public class Icons {
-
-    // Truck shape on a 24 x 24 grid: the box, the cab, then two wheels.
     private static final String TRUCK =
             "M1 5h13v11H1z M14 8h4.5L22 12v4h-8z "
             + "M3.5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z M15.5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z";
 
-    // Building shape: a house outline with a door cut out of it (the door is a hole).
     private static final String BUILDING = "M2 10L12 3l10 7v11H2z M9 21v-6h6v6z";
 
-    // Snowflake lines for the cold room and refrigerated truck.
     private static final String SNOWFLAKE =
             "M11 2h2v20h-2z M2 11h20v2H2z M4.2 5.6l1.4-1.4 14.2 14.2-1.4 1.4z M18.4 4.2l1.4 1.4L5.6 19.8l-1.4-1.4z";
 
-    /** A drawing of the produce: tomato, yam, maize or mango. */
+    /** A drawing of the produce. */
     public static Node produce(String name) {
         Group drawing = new Group();
         switch (name) {
@@ -79,8 +68,6 @@ public class Icons {
         return badge(path(BUILDING, "#c08552"));
     }
 
-    // ------------------------------------------------------------- helpers
-
     /** Puts a drawing in the middle of a round dark badge. */
     private static StackPane badge(Node drawing) {
         StackPane badge = new StackPane(drawing);
@@ -92,7 +79,7 @@ public class Icons {
         SVGPath path = new SVGPath();
         path.setContent(content);
         path.setFill(Color.web(color));
-        path.setFillRule(FillRule.EVEN_ODD);   // overlapping parts become holes (the door)
+        path.setFillRule(FillRule.EVEN_ODD);
         return path;
     }
 

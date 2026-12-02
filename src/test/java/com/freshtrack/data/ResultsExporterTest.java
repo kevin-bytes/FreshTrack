@@ -17,22 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Checks that ResultsExporter writes and reads CSV files correctly.
- *
- * Each test works like a small Main: build some input, call one method, check the answer.
- *  - assertEquals(expected, actual) fails the test if the two are different.
- *  - assertThrows(SomeException.class, () -> ...) fails the test if that code does NOT throw.
- *
- * @TempDir gives each test a fresh, empty folder that JUnit deletes afterwards,
- * so the tests never leave files behind on your computer.
- */
+/** Checks that ResultsExporter writes and reads CSV files correctly. */
 class ResultsExporterTest {
-
     @TempDir
     File tempDir;
-
-    // ---------------------------------------------------------------- write
 
     @Test
     void writeCreatesHeaderAndOneRowPerCondition() throws FileNotFoundException {
@@ -75,8 +63,6 @@ class ResultsExporterTest {
         assertThrows(IllegalArgumentException.class, () -> new ResultsExporter("  "));
     }
 
-    // ----------------------------------------------------------------- read
-
     @Test
     void readBuildsLegsInOrder() throws FileNotFoundException {
         writeScenario(
@@ -111,7 +97,6 @@ class ResultsExporterTest {
 
     @Test
     void readsTheSampleScenarioFile() {
-        // The real sample file in src/main/resources/data. Its first scenario has 3 legs.
         ResultsExporter exporter = new ResultsExporter("src/main/resources/data");
         Journey journey = exporter.read("sample-scenario.csv");
         assertEquals(3, journey.getLegs().size());
@@ -160,9 +145,7 @@ class ResultsExporterTest {
         assertThrows(IllegalArgumentException.class, () -> exporter.read("nope.csv"));
     }
 
-    // -------------------------------------------------------------- helpers
-
-    /** Writes tempDir/scenario.csv: the scenario header, then the given rows. */
+    /** Writes tempDir/scenario.csv. */
     private void writeScenario(String... rows) throws FileNotFoundException {
         PrintWriter out = new PrintWriter(new File(tempDir, "scenario.csv"));
         out.println(ResultsExporter.SCENARIO_HEADER);

@@ -10,30 +10,19 @@ import javafx.scene.shape.Arc;
 import javafx.scene.shape.ArcType;
 import javafx.scene.shape.StrokeLineCap;
 
-/**
- * A round gauge that shows freshness from 0 to 100, like a speedometer.
- *
- *        .-''''-.
- *      /          \        grey track = the full 0..100 range
- *     |   82.5 %   |       coloured arc = how fresh the batch is now
- *      \ freshness/        green -> amber -> red as the batch spoils
- *
- * It is built from two Arc shapes drawn on top of each other, and a label in the middle.
- * This class EXTENDS StackPane, so a gauge IS a StackPane and can go anywhere a layout can.
- */
+/** A round gauge that shows freshness from 0 to 100, like a speedometer. */
 public class FreshnessGauge extends StackPane {
-
     private static final double RADIUS = 80;
     private static final double THICKNESS = 14;
-    private static final double START_ANGLE = 225;    // starts bottom-left
-    private static final double FULL_SWEEP = -270;    // minus = clockwise, 3/4 of a circle
+    private static final double START_ANGLE = 225;
+    private static final double FULL_SWEEP = -270;
 
     private final Arc track = new Arc();
     private final Arc bar = new Arc();
     private final Label valueLabel = new Label();
 
     public FreshnessGauge() {
-        double centre = RADIUS + THICKNESS;           // centre of the circle inside the canvas
+        double centre = RADIUS + THICKNESS;
 
         setUpArc(track, centre);
         track.setLength(FULL_SWEEP);
@@ -41,7 +30,6 @@ public class FreshnessGauge extends StackPane {
 
         setUpArc(bar, centre);
 
-        // A plain Pane keeps the arcs exactly where we put them.
         Pane canvas = new Pane(track, bar);
         double size = 2 * centre;
         canvas.setMinSize(size, size);
@@ -53,7 +41,7 @@ public class FreshnessGauge extends StackPane {
         VBox text = new VBox(valueLabel, caption);
         text.setAlignment(Pos.CENTER);
 
-        getChildren().addAll(canvas, text);       // text sits on top of the arcs
+        getChildren().addAll(canvas, text);
         setValue(100);
     }
 
@@ -64,7 +52,7 @@ public class FreshnessGauge extends StackPane {
         arc.setRadiusX(RADIUS);
         arc.setRadiusY(RADIUS);
         arc.setStartAngle(START_ANGLE);
-        arc.setType(ArcType.OPEN);                // just the curved line, no pie slice
+        arc.setType(ArcType.OPEN);
         arc.setFill(Color.TRANSPARENT);
         arc.setStrokeWidth(THICKNESS);
         arc.setStrokeLineCap(StrokeLineCap.ROUND);

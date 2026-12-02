@@ -14,22 +14,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/**
- * Setup screen: three cards side by side, then a Run button.
- *
- *   +--- Batch ---+  +--- Transport ---+  +--- Storage ---+
- *   | (icon)      |  | (icon)          |  | (icon)        |
- *   | produce     |  | truck type      |  | storage type  |
- *   | quantity    |  | hours: slider   |  | hours: slider |
- *   | origin      |  |                 |  |               |
- *   +-------------+  +-----------------+  +---------------+
- *                       [ Run simulation ]
- *
- * Changing a drop-down swaps the icon; moving a slider updates its hours label.
- * Run checks the form, builds a SampleRun and asks the app to play it.
- */
+/** Form for choosing the batch, transport and storage before a run. */
 public class SetupScreen {
-
     private final SimulationEngine engine;
     private final FreshTrackApp app;
     private final VBox root = new VBox();
@@ -38,11 +24,10 @@ public class SetupScreen {
     private final TextField quantityField = new TextField("500");
     private final TextField originField = new TextField("Techiman");
     private final ComboBox<String> transportBox = new ComboBox<>();
-    private final Slider transportSlider = new Slider(1, 24, 6);    // min, max, start value
+    private final Slider transportSlider = new Slider(1, 24, 6);
     private final ComboBox<String> storageBox = new ComboBox<>();
     private final Slider storageSlider = new Slider(1, 48, 12);
 
-    // The icon boxes; their content is swapped when a drop-down changes.
     private final StackPane produceIcon = new StackPane();
     private final StackPane transportIcon = new StackPane();
     private final StackPane storageIcon = new StackPane();
@@ -58,7 +43,6 @@ public class SetupScreen {
         Label subtitle = new Label("Choose a batch, a truck and a store, then watch how fresh it stays.");
         subtitle.getStyleClass().add("muted");
 
-        // Fill the drop-downs with the names SimulationEngine offers, pick the first.
         produceBox.getItems().addAll(engine.produceTypes());
         produceBox.getSelectionModel().selectFirst();
         transportBox.getItems().addAll(engine.transportTypes());
@@ -66,13 +50,11 @@ public class SetupScreen {
         storageBox.getItems().addAll(engine.storageTypes());
         storageBox.getSelectionModel().selectFirst();
 
-        // When a drop-down changes, redraw its icon.
         produceBox.setOnAction(e -> updateIcons());
         transportBox.setOnAction(e -> updateIcons());
         storageBox.setOnAction(e -> updateIcons());
         updateIcons();
 
-        // Tooltips: small help text that appears when the mouse rests on a field.
         quantityField.setTooltip(new Tooltip("How many kilograms are in the batch, e.g. 500"));
         originField.setTooltip(new Tooltip("Where the batch comes from, e.g. Techiman"));
         transportSlider.setTooltip(new Tooltip("Hours on the road"));
@@ -91,12 +73,12 @@ public class SetupScreen {
 
         HBox cards = new HBox(batchCard, transportCard, storageCard);
         cards.getStyleClass().add("row");
-        // Make the three cards share the width equally.
+
         HBox.setHgrow(batchCard, Priority.ALWAYS);
         HBox.setHgrow(transportCard, Priority.ALWAYS);
         HBox.setHgrow(storageCard, Priority.ALWAYS);
 
-        Button runButton = new Button("▶  Run simulation");   // ▶ is a play triangle
+        Button runButton = new Button("▶  Run simulation");
         runButton.getStyleClass().add("primary");
         runButton.setOnAction(e -> run());
 
@@ -112,7 +94,6 @@ public class SetupScreen {
 
     /** Reads the form, checks it, and starts the run. */
     private void run() {
-        // Integer.parseInt fails on text such as "abc", so we catch that and show a message.
         int quantity;
         try {
             quantity = Integer.parseInt(quantityField.getText().trim());
@@ -130,7 +111,6 @@ public class SetupScreen {
         }
         errorLabel.setText("");
 
-        // Sliders give decimals (e.g. 6.4), so round them to whole hours.
         int transportHours = (int) Math.round(transportSlider.getValue());
         int storageHours = (int) Math.round(storageSlider.getValue());
 
@@ -146,8 +126,6 @@ public class SetupScreen {
         transportIcon.getChildren().setAll(Icons.transport(transportBox.getValue()));
         storageIcon.getChildren().setAll(Icons.storage(storageBox.getValue()));
     }
-
-    // ------------------------------------------------------- layout helpers
 
     /** A card with an icon and a heading at the top, then the given fields. */
     private VBox makeCard(String heading, StackPane icon, VBox... fields) {
@@ -178,7 +156,6 @@ public class SetupScreen {
         Label valueLabel = new Label(Math.round(slider.getValue()) + " h");
         valueLabel.getStyleClass().add("slider-value");
 
-        // A listener runs every time the slider's value changes.
         slider.valueProperty().addListener((property, oldValue, newValue) ->
                 valueLabel.setText(Math.round(newValue.doubleValue()) + " h"));
 

@@ -15,16 +15,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/**
- * Comparison screen: the current journey against the other setup, side by side.
- * If you used an open truck and a warehouse, the other setup is a refrigerated truck
- * and a cold room, and the other way round. Same produce, quantity and hours.
- *
- *   [Setup A card]   [Setup B card]   [Kg saved card]
- *   +-- Freshness: two lines --+  +-- Kg still fresh / lost: bars --+
- */
+/** Compares the current setup with the opposite one, side by side. */
 public class ComparisonScreen {
-
     private final SimulationEngine engine;
     private final FreshTrackApp app;
     private final VBox root = new VBox();
@@ -43,7 +35,6 @@ public class ComparisonScreen {
         runLabel.getStyleClass().add("muted");
         cards.getStyleClass().add("row");
 
-        // Line chart: freshness of both setups over the hours.
         NumberAxis xAxis = new NumberAxis();
         xAxis.setLabel("Hour");
         NumberAxis yAxis = new NumberAxis(0, 100, 20);
@@ -54,8 +45,6 @@ public class ComparisonScreen {
         lineChart.setAnimated(false);
         lineChart.getStyleClass().add("compare-chart");
 
-        // Bar chart: kilograms still fresh and kilograms lost, for both setups.
-        // A CategoryAxis shows words (category names) instead of numbers.
         CategoryAxis categories = new CategoryAxis();
         NumberAxis values = new NumberAxis();
         barChart = new BarChart<>(categories, values);
@@ -81,7 +70,6 @@ public class ComparisonScreen {
         SampleRun b = otherSetup(a);
         runLabel.setText(a.getProduce() + ", " + (int) a.getQuantityKg() + " kg from the same farm, two ways");
 
-        // Which setup loses less? The difference is what the better one saves.
         SampleRun better = a;
         SampleRun worse = b;
         if (b.getKgLost() < a.getKgLost()) {
@@ -102,8 +90,6 @@ public class ComparisonScreen {
         HBox.setHgrow(savedCard, Priority.ALWAYS);
         cards.getChildren().setAll(cardA, cardB, savedCard);
 
-        // In the charts the open setup always comes first (amber) and the
-        // refrigerated one second (blue), whichever one you picked on Setup.
         SampleRun open = a;
         SampleRun cold = b;
         if (a.getTransport().equals("Refrigerated truck")) {
@@ -111,10 +97,8 @@ public class ComparisonScreen {
             cold = a;
         }
 
-        // Line chart: one series (line) per setup.
         lineChart.getData().setAll(freshnessSeries(open), freshnessSeries(cold));
 
-        // Bar chart: one series per setup, two categories each.
         barChart.getData().setAll(barSeries(open), barSeries(cold));
     }
 
@@ -128,7 +112,7 @@ public class ComparisonScreen {
         if (run.getStorage().equals("Cold room")) {
             storage = "Warehouse";
         }
-        int[] hours = run.getLegHours();          // {farm, transport, market}
+        int[] hours = run.getLegHours();
         return new SampleRun(run.getProduce(), run.getQuantityKg(), transport, hours[1], storage, hours[2]);
     }
 

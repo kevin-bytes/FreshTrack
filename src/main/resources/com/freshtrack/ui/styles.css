@@ -1,15 +1,4 @@
-/*
- * FreshTrack dark dashboard theme. Owner area: ui
- *
- * JavaFX CSS works like web CSS, but property names start with -fx-.
- * A rule ".card { ... }" styles every node with getStyleClass().add("card").
- *
- * Colour palette (change these to re-theme the whole app):
- *   #0d1117  page background        #161b26  cards         #1f2735  inputs
- *   #263041  lines and tracks       #e6edf3  main text     #8b97a8  muted text
- *   #3ddc97  green (good)           #f5b942  amber         #ff6b6b  red (bad)
- *   #4da3ff  blue (cold chain)
- */
+/* FreshTrack dark dashboard theme. Change the colours here to re-theme the app. */
 
 /* ---------- Whole window ---------- */
 .root {

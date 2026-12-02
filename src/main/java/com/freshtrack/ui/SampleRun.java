@@ -5,18 +5,8 @@ import com.freshtrack.simulation.Condition;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * SAMPLE simulation results, so every screen has something to show before the real
- * simulation is finished. In step 3 this class is replaced by engine.run(scenario).
- *
- * A journey here always has 3 legs:
- *   1. farm storage (2 hours)  ->  2. transport  ->  3. market storage
- *
- * Every hour, freshness drops by:  base rate x temperature factor
- * (the same idea as LinearSpoilageModel). The numbers are approximate.
- */
+/** Sample results for the screens until the real simulation is connected. */
 public class SampleRun {
-
     /** Hours the batch waits at the farm before the truck leaves. */
     private static final int FARM_STORAGE_HOURS = 2;
 
@@ -24,7 +14,6 @@ public class SampleRun {
     public static final double GOOD_LIMIT = 70;
     public static final double WARNING_LIMIT = 40;
 
-    // Colours used by every screen for good / warning / bad freshness.
     public static final String GREEN = "#3ddc97";
     public static final String AMBER = "#f5b942";
     public static final String RED = "#ff6b6b";
@@ -34,13 +23,12 @@ public class SampleRun {
     private final String transport;
     private final String storage;
 
-    // The three legs: names and hours, kept in parallel arrays (legNames[i] goes with legHours[i]).
     private final String[] legNames;
     private final int[] legHours;
 
-    /** One Condition per hour. Index 0 is the start (hour 0). */
+    /** One Condition per hour. */
     private final List<Condition> conditions = new ArrayList<>();
-    /** Which leg each hour belongs to. legOfHour.get(5) is the leg number for hour 5. */
+    /** Which leg each hour belongs to. */
     private final List<Integer> legOfHour = new ArrayList<>();
 
     public SampleRun(String produce, double quantityKg, String transport, int transportHours,
@@ -59,7 +47,6 @@ public class SampleRun {
         double freshness = 100;
         int hour = 0;
 
-        // Hour 0: the start of the journey.
         conditions.add(new Condition(hour, temperatureOf(legNames[0], 0), freshness));
         legOfHour.add(0);
 
@@ -77,18 +64,15 @@ public class SampleRun {
         }
     }
 
-    /**
-     * Sample temperature in deg C for a transport or storage type.
-     * Open places get a little warmer and cooler during the day (hour % 6 makes a small wave).
-     */
+    /** Sample temperature in deg C for a transport or storage type. */
     private double temperatureOf(String place, int hour) {
         switch (place) {
             case "Open truck":
-                return 31 + (hour % 6);         // 31 to 36 deg C
+                return 31 + (hour % 6);
             case "Refrigerated truck":
                 return 8;
             case "Warehouse":
-                return 27 + (hour % 4);         // 27 to 30 deg C
+                return 27 + (hour % 4);
             case "Cold room":
                 return 6;
             default:
@@ -120,7 +104,7 @@ public class SampleRun {
             case "Maize":
                 return 4;
             default:
-                return 13;                      // Tomato and Mango
+                return 13;
         }
     }
 
@@ -131,8 +115,6 @@ public class SampleRun {
         }
         return 1.0 + (temperature - idealMax()) / 10.0;
     }
-
-    // ------------------------------------------------------------- getters
 
     public String getProduce() {
         return produce;
@@ -186,7 +168,7 @@ public class SampleRun {
         return conditions.get(getTotalHours()).getFreshness();
     }
 
-    /** Kilograms lost after the given hour: the share of freshness gone, times the quantity. */
+    /** Kilograms lost after the given hour. */
     public double getKgLostAt(int hour) {
         double freshness = conditions.get(hour).getFreshness();
         return quantityKg * (100 - freshness) / 100;
@@ -205,8 +187,6 @@ public class SampleRun {
         }
         return max;
     }
-
-    // -------------------------------------------------- shared static helpers
 
     /** "Good", "Warning" or "Spoiling" for a freshness value. */
     public static String statusOf(double freshness) {
@@ -230,7 +210,7 @@ public class SampleRun {
         }
     }
 
-    /** Rounds to 1 decimal place: 82.456 becomes 82.5. */
+    /** Rounds to 1 decimal place. */
     public static double round1(double value) {
         return Math.round(value * 10) / 10.0;
     }

@@ -4,19 +4,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
-/**
- * A small dashboard card with a title and one big value, for example:
- *
- *   +----------------+
- *   | KG LOST        |
- *   | 42.5 kg        |
- *   | of 500 kg      |
- *   +----------------+
- *
- * StatCard EXTENDS VBox (a vertical box), so it can be placed in any layout.
- */
+/** A dashboard card with a title, a big value and a small note. */
 public class StatCard extends VBox {
-
     private final Label valueLabel = new Label("-");
     private final Label noteLabel = new Label("");
 
@@ -25,7 +14,7 @@ public class StatCard extends VBox {
         titleLabel.getStyleClass().add("card-title");
         valueLabel.getStyleClass().add("card-value");
         noteLabel.getStyleClass().add("muted");
-        noteLabel.setWrapText(true);              // long notes go onto a second line
+        noteLabel.setWrapText(true);
 
         getStyleClass().addAll("card", "stat-card");
         getChildren().addAll(titleLabel, valueLabel, noteLabel);

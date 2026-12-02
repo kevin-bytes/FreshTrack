@@ -14,19 +14,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * Results screen: the summary of one finished run.
- *
- *   [Final freshness] [Kg lost] [Journey] [Hottest]     <- four stat cards
- *   +--- Freshness over time (line chart) ------------+
- *   +--- Temperature over time (line chart) ----------+
- *   [Export CSV]  [Compare with cold chain ->]
- *
- * A LineChart needs two axes (NumberAxis = an axis of numbers) and one or more
- * series. A series is a list of points (x, y): here x = hour, y = freshness.
- */
+/** Summary cards and charts for one finished run. */
 public class ResultsScreen {
-
     private final SimulationEngine engine;
     private final FreshTrackApp app;
     private final VBox root = new VBox();
@@ -93,7 +82,6 @@ public class ResultsScreen {
         hottestCard.setValue(SampleRun.round1(run.getMaxTemperature()) + " °C");
         hottestCard.setNote("highest temperature");
 
-        // One series per chart: one point per hour.
         XYChart.Series<Number, Number> freshness = new XYChart.Series<>();
         freshness.setName("Freshness");
         XYChart.Series<Number, Number> temperature = new XYChart.Series<>();
@@ -113,7 +101,7 @@ public class ResultsScreen {
         alert.setHeaderText("Export is not connected yet");
         alert.setContentText("In step 3 this button will save the hourly results as a CSV file, "
                 + "using ResultsExporter through SimulationEngine.");
-        // A pop-up has its own window, so give it the dark theme too.
+
         alert.getDialogPane().getStylesheets().add(
                 ResultsScreen.class.getResource("/com/freshtrack/ui/styles.css").toExternalForm());
         alert.showAndWait();
@@ -123,13 +111,13 @@ public class ResultsScreen {
     private LineChart<Number, Number> makeChart(String title, String yLabel, double yMin, double yMax) {
         NumberAxis xAxis = new NumberAxis();
         xAxis.setLabel("Hour");
-        // (min, max, gap between ticks): we fix the range instead of letting JavaFX guess.
+
         NumberAxis yAxis = new NumberAxis(yMin, yMax, (yMax - yMin) / 5);
         yAxis.setLabel(yLabel);
 
         LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
         chart.setTitle(title);
-        chart.setCreateSymbols(false);   // a smooth line, no dot on every hour
+        chart.setCreateSymbols(false);
         chart.setLegendVisible(false);
         chart.setAnimated(false);
         return chart;

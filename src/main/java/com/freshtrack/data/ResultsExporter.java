@@ -14,28 +14,12 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Reads and writes CSV files. Column formats are in docs/DATA_FORMAT.md.
- *
- * A CSV file is just a text file: one line per row, values separated by commas,
- * and a first "header" line that names the columns. Example:
- *
- *   hour,temperature_c,freshness
- *   0,25.0,100.0
- *   1,32.5,99.2
- *
- * Two Java classes do the file work:
- *  - PrintWriter writes lines to a file with println, just like System.out.println.
- *  - Scanner reads a file line by line with nextLine, just like reading the keyboard.
- *
- * Owner area: data
- */
+/** Reads and writes CSV files. */
 public class ResultsExporter {
-
     /** First line of every exported results file. */
     public static final String RESULTS_HEADER = "hour,temperature_c,freshness";
 
-    /** First line of a scenario file. Columns are explained in docs/DATA_FORMAT.md. */
+    /** First line of a scenario file. */
     public static final String SCENARIO_HEADER =
             "scenario,produce,quantity_kg,origin,leg_order,leg_kind,leg_type,leg_hours";
 
@@ -56,27 +40,17 @@ public class ResultsExporter {
         return folder;
     }
 
-    // =====================================================================
-    // write: save a run's results, one line per hour
-    // =====================================================================
-
-    /**
-     * Writes one row per Condition to the file folder/fileName.
-     * Creates the folder if it does not exist yet. An old file with the same name is replaced.
-     */
+    /** Writes one row per Condition to the file folder/fileName. */
     public void write(List<Condition> conditions, String fileName) {
         if (conditions == null) {
             throw new IllegalArgumentException("Conditions cannot be null.");
         }
 
-        // 1. Make sure the folder exists. mkdirs() does nothing if it is already there.
         File dir = new File(folder);
         dir.mkdirs();
 
         File file = new File(dir, fileName);
 
-        // 2. Open the file for writing. Java makes us handle the case where the
-        //    file cannot be opened, so we use try/catch.
         PrintWriter out;
         try {
             out = new PrintWriter(file);
@@ -84,36 +58,23 @@ public class ResultsExporter {
             throw new IllegalArgumentException("Could not write to " + file.getPath());
         }
 
-        // 3. Header first, then one line per hour.
         out.println(RESULTS_HEADER);
         for (Condition c : conditions) {
             out.println(c.getHour() + "," + round2(c.getTemperature()) + "," + round2(c.getFreshness()));
         }
 
-        // 4. Always close the file, or the last lines may never reach the disk.
         out.close();
     }
 
-    /** Rounds to 2 decimal places: 99.1999 becomes 99.2. */
+    /** Rounds to 2 decimal places. */
     private double round2(double value) {
-        return Math.round(value * 100) / 100.0;   // 100.0, not 100, to avoid integer division
+        return Math.round(value * 100) / 100.0;
     }
 
-    // =====================================================================
-    // read: load a saved scenario and rebuild its Journey
-    // =====================================================================
-
-    /**
-     * Reads a scenario CSV file from the folder and rebuilds its Journey.
-     *
-     * A scenario file can hold several scenarios (see sample-scenario.csv).
-     * This method reads only the FIRST scenario in the file.
-     * Its rows must be in order: leg_order 1, then 2, then 3, and so on.
-     */
+    /** Reads a scenario CSV file from the folder and rebuilds its Journey. */
     public Journey read(String fileName) {
         File file = new File(folder, fileName);
 
-        // 1. Open the file for reading.
         Scanner in;
         try {
             in = new Scanner(file);
@@ -122,28 +83,23 @@ public class ResultsExporter {
         }
 
         Journey journey = new Journey();
-        String scenarioName = "";    // name of the first scenario; empty until we meet it
-        int expectedOrder = 1;       // the leg_order we expect on the next row
-        int lineNumber = 0;          // counts lines from 1, so error messages are easy to follow
+        String scenarioName = "";
+        int expectedOrder = 1;
+        int lineNumber = 0;
 
-        // 2. Skip the header line.
         if (in.hasNextLine()) {
             in.nextLine();
             lineNumber++;
         }
 
-        // 3. Go through the file one line at a time.
         while (in.hasNextLine()) {
             String line = in.nextLine().trim();
             lineNumber++;
 
             if (line.isEmpty()) {
-                continue;            // ignore blank lines, e.g. at the end of the file
+                continue;
             }
 
-            // split(",") cuts the line at every comma and returns an array of Strings:
-            // "Test,Tomato,500,Techiman,1,transport,Open truck,6"
-            //   -> {"Test", "Tomato", "500", "Techiman", "1", "transport", "Open truck", "6"}
             String[] cols = line.split(",");
             if (cols.length != SCENARIO_COLUMNS) {
                 in.close();
@@ -151,12 +107,11 @@ public class ResultsExporter {
                         + SCENARIO_COLUMNS + " columns but found " + cols.length + ".");
             }
 
-            // Only keep rows of the first scenario.
             String name = cols[0].trim();
             if (scenarioName.isEmpty()) {
                 scenarioName = name;
             } else if (!scenarioName.equals(name)) {
-                continue;            // this row belongs to another scenario, skip it
+                continue;
             }
 
             int order = parseWholeNumber(cols[4], "leg_order", lineNumber, in);
@@ -174,7 +129,6 @@ public class ResultsExporter {
             expectedOrder++;
         }
 
-        // 4. Close the file, then check that we found at least one leg.
         in.close();
         if (expectedOrder == 1) {
             throw new IllegalArgumentException("No legs found in " + file.getPath());
@@ -182,10 +136,7 @@ public class ResultsExporter {
         return journey;
     }
 
-    /**
-     * Builds one leg from the leg_kind and leg_type columns,
-     * e.g. "transport" + "Open truck" becomes new JourneyLeg(new OpenTruck(), hours).
-     */
+    /** Builds one leg from the leg_kind and leg_type columns. */
     private JourneyLeg makeLeg(String kind, String type, int hours, int lineNumber, Scanner in) {
         if (hours <= 0) {
             in.close();
@@ -223,7 +174,7 @@ public class ResultsExporter {
                 + ": leg_kind must be 'transport' or 'storage', not '" + kind + "'.");
     }
 
-    /** Turns text such as "6" into the number 6, with a clear message if it is not a number. */
+    /** Parses a whole number, with a clear error if the text is not one. */
     private int parseWholeNumber(String text, String column, int lineNumber, Scanner in) {
         try {
             return Integer.parseInt(text.trim());
