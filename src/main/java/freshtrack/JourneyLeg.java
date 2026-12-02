@@ -11,8 +11,8 @@ public class JourneyLeg {
     private final String stage;
     private final int hours;
     private final double temperature;
-    private final Transport transport;   // null unless built with ofTransport
-    private final Storage storage;       // null unless built with ofStorage
+    private final Transport transport;
+    private final Storage storage;
 
     public JourneyLeg(String stage, int hours, double temperature) {
         this(stage, hours, temperature, null, null);

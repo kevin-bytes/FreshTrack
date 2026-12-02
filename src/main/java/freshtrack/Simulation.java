@@ -12,8 +12,8 @@ import java.util.Map;
 public class Simulation {
 
     private static final double START_TEMPERATURE = 25;
-    private static final double SPOILAGE_THRESHOLD = 50;   // freshness below this, produce is lost
-    private static final double HOURLY_LOSS_FRACTION = 0.01; // of the starting quantity, per hour
+    private static final double SPOILAGE_THRESHOLD = 50;
+    private static final double HOURLY_LOSS_FRACTION = 0.01;
 
     public ArrayList<Condition> run(Produce produce, double quantity, Journey journey) {
         if (produce == null) {

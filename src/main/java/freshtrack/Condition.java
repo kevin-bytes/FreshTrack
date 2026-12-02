@@ -6,11 +6,11 @@ package freshtrack;
  */
 public class Condition {
 
-    private final int hour;            // 0 = start, then 1, 2, 3 ...
-    private final String stage;        // e.g. "Open Truck" or "Start"
-    private final double temperature;  // degrees Celsius
-    private final double freshness;    // 100 (fresh) down to 0 (spoiled)
-    private final double quantity;     // kg still good at this point
+    private final int hour;
+    private final String stage;
+    private final double temperature;
+    private final double freshness;
+    private final double quantity;
 
     public Condition(int hour, String stage, double temperature,
                      double freshness, double quantity) {
