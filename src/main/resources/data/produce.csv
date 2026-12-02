@@ -1,0 +1,5 @@
+name,ideal_min_c,ideal_max_c,base_rate_per_hour,source
+Tomato,10,13,0.40,PLACEHOLDER - add source
+Yam,12,16,0.10,PLACEHOLDER - add source
+Maize,0,4,0.30,PLACEHOLDER - add source
+Mango,10,13,0.35,PLACEHOLDER - add source

@@ -48,9 +48,48 @@ The temperature factor rises as the temperature climbs above the produce's ideal
 | Collections | `HashMap<Batch, List<Condition>>` for results, `ArrayList<JourneyLeg>` for journeys |
 | File I/O | `ResultsExporter` reads and writes CSV |
 
+## Build and run
+
+You need **JDK 17 or newer** (for example [Temurin](https://adoptium.net/)). You do **not** need to install Maven or JavaFX: the Maven wrapper (`mvnw`) downloads both the first time.
+
+```bash
+git clone https://github.com/kevin-bytes/FreshTrack.git
+cd FreshTrack
+./mvnw javafx:run          # macOS / Linux
+mvnw.cmd javafx:run        # Windows
+```
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `./mvnw verify` | Compiles everything and runs all tests |
+| `./mvnw test -Dtest=JourneyTest` | Runs one test class |
+| `./mvnw clean` | Deletes the `target/` build folder |
+
+**In an IDE:** open the folder as a Maven project (IntelliJ: *File > Open*, pick `pom.xml`). To run from the IDE, run `com.freshtrack.ui.Launcher`, not `FreshTrackApp`.
+
+## Project structure
+
+```
+src/main/java/com/freshtrack/
+  model/produce/     Produce and its subclasses, Batch, SpoilageModel and its implementations
+  model/transport/   Transport, OpenTruck, RefrigeratedTruck
+  model/storage/     Storage, ColdRoom, Warehouse
+  simulation/        Journey, JourneyLeg, Condition, Simulation, and SimulationEngine (the UI's entry point)
+  data/              ResultsExporter (CSV import and export)
+  ui/                FreshTrackApp, Launcher and the four screens
+src/main/resources/
+  com/freshtrack/ui/ styles.css (and FXML files, if we use them)
+  data/              produce.csv, sample-scenario.csv (format in docs/DATA_FORMAT.md)
+src/test/java/       JUnit 5 tests, same packages as the code they test
+```
+
+The `ui` package only talks to `simulation.SimulationEngine`, `Scenario`, `Results` and `Condition`. It never imports `model` or `data` classes. `PackageBoundaryTest` fails the build if it does.
+
 ## Data and accuracy
 
-Shelf-life and temperature values are **approximate**. Real shelf-life data for Ghanaian routes is hard to find, so we use approximate values from published guides, keep them in one place, and list their sources. FreshTrack is a learning and demonstration tool, not a scientific one.
+Shelf-life and temperature values are **approximate**. Real shelf-life data for Ghanaian routes is hard to find, so we use approximate values from published guides, keep them in one place (`src/main/resources/data/produce.csv`), and list their sources. FreshTrack is a learning and demonstration tool, not a scientific one.
 
 ## Scope
 
@@ -69,8 +108,7 @@ Journey, Simulation and testing are shared. Everyone writes logic code.
 
 ## Contributing
 
-- Small commits with clear messages.
-- No direct pushes to `main`. Open a pull request and get one review from another member before merging.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: work on your own `feature/<area>` branch, open a pull request into `main`, and never push to `main` directly.
 
 ## Roadmap
 
