@@ -1,14 +1,17 @@
 package com.freshtrack.model.produce;
 
-/** Maize. Values are placeholders until the produce data is sourced (see docs/DATA_FORMAT.md). */
-public class Maize extends Produce {
+public class Maize extends Produce{
+    private static final double IDEAL_MIN = 0.0;
+    private static final double IDEAL_MAX = 4.0;
+    private static final double BASE_RATE = 0.5;
+    private static final double HEAT_SENSITIVITY = 0.12;
 
-    public Maize() {
-        super("Maize", 0.0, 0.0, 0.0); // TODO: real idealMin, idealMax, baseRate
+    public Maize(){
+        super("Maize", IDEAL_MIN, IDEAL_MAX, BASE_RATE, HEAT_SENSITIVITY);
     }
 
     @Override
-    public double getBaseRate() {
+    public double getBaseRate(){
         return baseRate;
     }
 }

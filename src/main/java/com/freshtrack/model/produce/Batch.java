@@ -1,44 +1,61 @@
 package com.freshtrack.model.produce;
 
-/** One load of produce: what it is, how much, how fresh, and where it came from. */
-public class Batch {
+import java.util.UUID;
 
+public class Batch{
+    private final String id = UUID.randomUUID().toString();
     private final Produce produce;
     private final double quantityKg;
-    /** 100 = perfectly fresh, 0 = fully spoiled. */
-    private double freshness;
     private final String origin;
+    private double freshness = 100.0;
 
-    public Batch(Produce produce, double quantityKg, String origin) {
+    public Batch(Produce produce, double quantityKg, String origin){
+        if(produce == null) throw new IllegalArgumentException("Produce required");
+        if(quantityKg <= 0) throw new IllegalArgumentException("Quantity must be greater than 0");
         this.produce = produce;
         this.quantityKg = quantityKg;
-        this.origin = origin;
-        this.freshness = 100.0;
+        this.origin = (origin == null)? "" : origin;
     }
 
-    public Produce getProduce() {
-        return produce;
+    public void applyLoss(double loss){
+        if(loss < 0) throw new IllegalArgumentException("Loss must be greater than -1");
+        freshness = Math.max(0.0, freshness - loss);
     }
 
-    public double getQuantityKg() {
-        return quantityKg;
-    }
-
-    public String getOrigin() {
-        return origin;
-    }
-
-    /** Lowers freshness by {@code loss} points, never below 0. */
-    public void applyLoss(double loss) {
-        throw new UnsupportedOperationException("TODO: Batch.applyLoss");
-    }
-
-    public double getFreshness() {
+    public double getFreshness(){
         return freshness;
     }
 
-    /** Kilograms counted as lost so far, based on current freshness. */
-    public double lostKg() {
-        throw new UnsupportedOperationException("TODO: Batch.lostKg");
+    public double lostKg(){
+        double limit = produce.getSellableLimit();
+        if(freshness >= limit) return 0.0;
+        return quantityKg * (limit - freshness)/limit;
     }
+
+    public Produce getProduce(){
+        return produce;
+    }
+
+    public double getQuantityKg(){
+        return quantityKg;
+    }
+
+    public String getOrigin(){
+        return origin;
+    }
+
+    public String getId(){
+        return id;
+    }
+
+    @Override 
+    public boolean equals(Object o) { 
+        return o instanceof Batch b && id.equals(b.id); 
+    }
+
+    @Override 
+    public int hashCode() {
+        return id.hashCode(); 
+    }
+
 }
