@@ -113,7 +113,7 @@ public class ComparisonScreen {
             storage = "Warehouse";
         }
         int[] hours = run.getLegHours();
-        return new SampleRun(run.getProduce(), run.getQuantityKg(), transport, hours[1], storage, hours[2]);
+        return new SampleRun(run.getProduce(), run.getQuantityKg(), transport, hours[0], storage, hours[1]);
     }
 
     /** A card with the setup's icons, name, final freshness and kg lost. */

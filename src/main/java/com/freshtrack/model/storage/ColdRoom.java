@@ -1,14 +1,15 @@
 package com.freshtrack.model.storage;
 
-/** ColdRoom. Temperature values are placeholders until the data is sourced. */
+/** Cold room. Temperatures from Stephen's transport-storage work (approximate values). */
 public class ColdRoom extends Storage {
 
     public ColdRoom() {
-        super("Cold room", 0.0); // TODO: real base temperature
+        super("Cold room", 8.0);
     }
 
+    /** Temperature in deg C at the given hour of the leg. */
     @Override
     public double tempAt(int hour) {
-        throw new UnsupportedOperationException("TODO: ColdRoom.tempAt");
+        return baseTemp;
     }
 }

@@ -7,7 +7,6 @@ import javafx.scene.Parent;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -78,7 +77,7 @@ public class ResultsScreen {
         kgLostCard.setValue(SampleRun.round1(run.getKgLost()) + " kg");
         kgLostCard.setNote("of " + (int) run.getQuantityKg() + " kg");
         hoursCard.setValue(run.getTotalHours() + " h");
-        hoursCard.setNote("3 legs");
+        hoursCard.setNote(run.getLegNames().length + " legs");
         hottestCard.setValue(SampleRun.round1(run.getMaxTemperature()) + " °C");
         hottestCard.setNote("highest temperature");
 
@@ -96,15 +95,7 @@ public class ResultsScreen {
 
     /** Step 3 connects this to ResultsExporter through SimulationEngine. */
     private void export() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Export CSV");
-        alert.setHeaderText("Export is not connected yet");
-        alert.setContentText("In step 3 this button will save the hourly results as a CSV file, "
-                + "using ResultsExporter through SimulationEngine.");
-
-        alert.getDialogPane().getStylesheets().add(
-                ResultsScreen.class.getResource("/com/freshtrack/ui/styles.css").toExternalForm());
-        alert.showAndWait();
+        app.exportResults();
     }
 
     /** Builds an empty line chart with hours along the bottom. */

@@ -1,16 +1,20 @@
 package com.freshtrack.ui;
 
 import com.freshtrack.simulation.SimulationEngine;
+
+import java.io.File;
 import javafx.animation.FadeTransition;
 import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -19,9 +23,10 @@ public class FreshTrackApp extends Application {
     private static final int WIDTH = 1200;
     private static final int HEIGHT = 780;
 
-    /** The one object the UI uses to reach the simulation logic (connected in step 3). */
+    /** The one object the UI uses to reach the simulation logic . */
     private final SimulationEngine engine = new SimulationEngine();
 
+    private Stage stage;
     private BorderPane layout;
 
     private SetupScreen setupScreen;
@@ -40,6 +45,7 @@ public class FreshTrackApp extends Application {
     /** JavaFX calls start() once, when the program begins. */
     @Override
     public void start(Stage stage) {
+        this.stage = stage;
         setupScreen = new SetupScreen(engine, this);
         simulationScreen = new SimulationScreen(engine, this);
         resultsScreen = new ResultsScreen(engine, this);
@@ -144,16 +150,42 @@ public class FreshTrackApp extends Application {
         activeButton.getStyleClass().add("nav-active");
     }
 
+    /** Runs the current journey again on the Simulation screen. */
     public void runSimulation() {
-        throw new UnsupportedOperationException("TODO: FreshTrackApp.runSimulation");
+        startRun(currentRun);
     }
 
+    /** Shows the current journey next to the other setup. */
     public void compareSetups() {
-        throw new UnsupportedOperationException("TODO: FreshTrackApp.compareSetups");
+        showComparison();
     }
 
+    /** Asks where to save, then writes the hourly results of the current run as CSV. */
     public void exportResults() {
-        throw new UnsupportedOperationException("TODO: FreshTrackApp.exportResults");
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export results as CSV");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV files", "*.csv"));
+        chooser.setInitialFileName(currentRun.getProduce().toLowerCase() + "-results.csv");
+        File file = chooser.showSaveDialog(stage);
+        if (file == null) {
+            return; // user pressed Cancel
+        }
+
+        Alert alert;
+        try {
+            engine.exportResults(currentRun.getResults(), file.getPath());
+            alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setHeaderText("Results saved");
+            alert.setContentText("Saved to " + file.getPath());
+        } catch (RuntimeException e) {
+            alert = new Alert(Alert.AlertType.ERROR);
+            alert.setHeaderText("Could not save the results");
+            alert.setContentText(e.getMessage());
+        }
+        alert.setTitle("Export CSV");
+        alert.getDialogPane().getStylesheets().add(
+                FreshTrackApp.class.getResource("/com/freshtrack/ui/styles.css").toExternalForm());
+        alert.showAndWait();
     }
 
     /** Used by ./mvnw javafx:run. */

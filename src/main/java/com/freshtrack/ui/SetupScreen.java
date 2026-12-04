@@ -114,9 +114,15 @@ public class SetupScreen {
         int transportHours = (int) Math.round(transportSlider.getValue());
         int storageHours = (int) Math.round(storageSlider.getValue());
 
-        SampleRun run = new SampleRun(produceBox.getValue(), quantity,
-                transportBox.getValue(), transportHours,
-                storageBox.getValue(), storageHours);
+        SampleRun run;
+        try {
+            run = new SampleRun(produceBox.getValue(), quantity,
+                    transportBox.getValue(), transportHours,
+                    storageBox.getValue(), storageHours);
+        } catch (RuntimeException e) {
+            errorLabel.setText("Could not run the simulation: " + e.getMessage());
+            return;
+        }
         app.startRun(run);
     }
 

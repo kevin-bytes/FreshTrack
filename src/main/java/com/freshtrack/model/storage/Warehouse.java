@@ -1,14 +1,19 @@
 package com.freshtrack.model.storage;
 
-/** Warehouse. Temperature values are placeholders until the data is sourced. */
+/** Warehouse. Temperatures from Stephen's transport-storage work (approximate values). */
 public class Warehouse extends Storage {
 
     public Warehouse() {
-        super("Warehouse", 0.0); // TODO: real base temperature
+        super("Warehouse", 26.0);
     }
 
+    /** Temperature in deg C at the given hour of the leg. */
     @Override
     public double tempAt(int hour) {
-        throw new UnsupportedOperationException("TODO: Warehouse.tempAt");
+        int hourOfDay = hour % 24;
+        if (hourOfDay >= 12 && hourOfDay <= 16) {
+            return 31.0; // afternoon heat
+        }
+        return baseTemp;
     }
 }

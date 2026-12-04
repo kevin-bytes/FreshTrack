@@ -1,5 +1,8 @@
 package com.freshtrack.simulation;
 
+import com.freshtrack.data.ResultsExporter;
+import java.io.File;
+
 import com.freshtrack.model.produce.Batch;
 import com.freshtrack.model.produce.LinearSpoilageModel;
 import com.freshtrack.model.produce.Maize;
@@ -73,7 +76,11 @@ public class SimulationEngine {
 
     /** Writes a run's hourly conditions to a CSV file (delegates to data.ResultsExporter). */
     public void exportResults(Results results, String file) {
-        throw new UnsupportedOperationException("TODO: SimulationEngine.exportResults");
+        if (results == null) {
+            throw new InvalidJourneyException("Results cannot be null");
+        }
+        File target = new File(file).getAbsoluteFile();
+        new ResultsExporter(target.getParent()).write(results.conditions(), target.getName());
     }
 
     /** Loads a saved scenario CSV (delegates to data.ResultsExporter). */

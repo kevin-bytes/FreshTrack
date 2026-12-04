@@ -1,22 +1,30 @@
 package com.freshtrack.ui;
 
 import com.freshtrack.simulation.Condition;
+import com.freshtrack.simulation.Results;
+import com.freshtrack.simulation.Scenario;
+import com.freshtrack.simulation.SimulationEngine;
 
-import java.util.ArrayList;
 import java.util.List;
 
-/** Sample results for the screens until the real simulation is connected. */
+/**
+ * One run of the real simulation, shaped for the screens.
+ * It builds a Scenario, asks SimulationEngine to run it, and keeps the Results.
+ */
 public class SampleRun {
-    /** Hours the batch waits at the farm before the truck leaves. */
-    private static final int FARM_STORAGE_HOURS = 2;
 
     /** Freshness at or above this is "Good"; below WARNING_LIMIT it is "Spoiling". */
     public static final double GOOD_LIMIT = 70;
     public static final double WARNING_LIMIT = 40;
 
+    /** Below this freshness part of the batch counts as lost (same as Produce.DEFAULT_SELLABLE_LIMIT). */
+    private static final double SELLABLE_LIMIT = 60;
+
     public static final String GREEN = "#3ddc97";
     public static final String AMBER = "#f5b942";
     public static final String RED = "#ff6b6b";
+
+    private static final SimulationEngine ENGINE = new SimulationEngine();
 
     private final String produce;
     private final double quantityKg;
@@ -26,10 +34,9 @@ public class SampleRun {
     private final String[] legNames;
     private final int[] legHours;
 
-    /** One Condition per hour. */
-    private final List<Condition> conditions = new ArrayList<>();
-    /** Which leg each hour belongs to. */
-    private final List<Integer> legOfHour = new ArrayList<>();
+    private final Results results;
+    /** One Condition per hour (hour 0 is the start). */
+    private final List<Condition> conditions;
 
     public SampleRun(String produce, double quantityKg, String transport, int transportHours,
                      String storage, int storageHours) {
@@ -37,83 +44,18 @@ public class SampleRun {
         this.quantityKg = quantityKg;
         this.transport = transport;
         this.storage = storage;
-        this.legNames = new String[] {storage, transport, storage};
-        this.legHours = new int[] {FARM_STORAGE_HOURS, transportHours, storageHours};
-        simulate();
+        this.legNames = new String[] {transport, storage};
+        this.legHours = new int[] {transportHours, storageHours};
+
+        Scenario scenario = new Scenario(produce, quantityKg, "Farm",
+                transport, transportHours, storage, storageHours);
+        this.results = ENGINE.run(scenario);
+        this.conditions = results.conditions();
     }
 
-    /** Works out freshness for every hour of the journey. */
-    private void simulate() {
-        double freshness = 100;
-        int hour = 0;
-
-        conditions.add(new Condition(hour, temperatureOf(legNames[0], 0), freshness));
-        legOfHour.add(0);
-
-        for (int leg = 0; leg < legNames.length; leg++) {
-            for (int i = 0; i < legHours[leg]; i++) {
-                hour++;
-                double temperature = temperatureOf(legNames[leg], hour);
-                freshness = freshness - baseRate() * temperatureFactor(temperature);
-                if (freshness < 0) {
-                    freshness = 0;
-                }
-                conditions.add(new Condition(hour, temperature, freshness));
-                legOfHour.add(leg);
-            }
-        }
-    }
-
-    /** Sample temperature in deg C for a transport or storage type. */
-    private double temperatureOf(String place, int hour) {
-        switch (place) {
-            case "Open truck":
-                return 31 + (hour % 6);
-            case "Refrigerated truck":
-                return 8;
-            case "Warehouse":
-                return 27 + (hour % 4);
-            case "Cold room":
-                return 6;
-            default:
-                return 25;
-        }
-    }
-
-    /** Freshness points lost per hour inside the ideal range (values from produce.csv). */
-    private double baseRate() {
-        switch (produce) {
-            case "Tomato":
-                return 0.40;
-            case "Yam":
-                return 0.10;
-            case "Maize":
-                return 0.30;
-            case "Mango":
-                return 0.35;
-            default:
-                return 0.30;
-        }
-    }
-
-    /** Highest ideal temperature for this produce (values from produce.csv). */
-    private double idealMax() {
-        switch (produce) {
-            case "Yam":
-                return 16;
-            case "Maize":
-                return 4;
-            default:
-                return 13;
-        }
-    }
-
-    /** 1.0 inside the ideal range, then +0.1 for every degree above it. */
-    private double temperatureFactor(double temperature) {
-        if (temperature <= idealMax()) {
-            return 1.0;
-        }
-        return 1.0 + (temperature - idealMax()) / 10.0;
+    /** The real results from SimulationEngine. */
+    public Results getResults() {
+        return results;
     }
 
     public String getProduce() {
@@ -159,23 +101,26 @@ public class SampleRun {
         return conditions.get(hour);
     }
 
-    /** Which leg (0, 1 or 2) the given hour belongs to. */
+    /** Which leg (0 = transport, 1 = storage) the given hour belongs to. */
     public int getLegAt(int hour) {
-        return legOfHour.get(hour);
+        return hour <= legHours[0] ? 0 : 1;
     }
 
     public double getFinalFreshness() {
         return conditions.get(getTotalHours()).getFreshness();
     }
 
-    /** Kilograms lost after the given hour. */
+    /** Kilograms lost after the given hour (same rule as Batch.lostKg). */
     public double getKgLostAt(int hour) {
         double freshness = conditions.get(hour).getFreshness();
-        return quantityKg * (100 - freshness) / 100;
+        if (freshness >= SELLABLE_LIMIT) {
+            return 0;
+        }
+        return quantityKg * (SELLABLE_LIMIT - freshness) / SELLABLE_LIMIT;
     }
 
     public double getKgLost() {
-        return getKgLostAt(getTotalHours());
+        return results.lostKg();
     }
 
     public double getMaxTemperature() {

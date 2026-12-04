@@ -1,14 +1,15 @@
 package com.freshtrack.model.transport;
 
-/** RefrigeratedTruck. Temperature values are placeholders until the data is sourced. */
+/** Refrigerated truck. Temperatures from Stephen's transport-storage work (approximate values). */
 public class RefrigeratedTruck extends Transport {
 
     public RefrigeratedTruck() {
-        super("Refrigerated truck", 0.0); // TODO: real base temperature
+        super("Refrigerated truck", 10.0);
     }
 
+    /** Temperature in deg C at the given hour of the leg. */
     @Override
     public double tempAt(int hour) {
-        throw new UnsupportedOperationException("TODO: RefrigeratedTruck.tempAt");
+        return baseTemp;
     }
 }
