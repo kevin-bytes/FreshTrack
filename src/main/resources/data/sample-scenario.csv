@@ -1,0 +1,7 @@
+scenario,produce,quantity_kg,origin,leg_order,leg_kind,leg_type,leg_hours
+Techiman tomatoes open truck,Tomato,500,Techiman,1,storage,Warehouse,2
+Techiman tomatoes open truck,Tomato,500,Techiman,2,transport,Open truck,6
+Techiman tomatoes open truck,Tomato,500,Techiman,3,storage,Warehouse,12
+Techiman tomatoes cold chain,Tomato,500,Techiman,1,storage,Cold room,2
+Techiman tomatoes cold chain,Tomato,500,Techiman,2,transport,Refrigerated truck,6
+Techiman tomatoes cold chain,Tomato,500,Techiman,3,storage,Cold room,12

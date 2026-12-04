@@ -1,0 +1,10 @@
+/* Shared look for all FreshTrack screens. Owner area: ui */
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+}
+
+.screen {
+    -fx-padding: 24;
+    -fx-spacing: 12;
+}
