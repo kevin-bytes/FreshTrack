@@ -1,120 +1,122 @@
-# FreshTrack: Farm Produce Cold-Chain Tracker
+# FreshTrack
 
-**See how much produce a bad journey costs, before you make it.**
+FreshTrack is a Java and JavaFX application that simulates how fresh farm produce spoils during transport and storage in Ghana. You configure a batch (produce type, origin, and quantity), select a transport mode and storage type, run the simulation hour by hour, compare two setups side by side, and export the hourly results to CSV.
 
-FreshTrack is a Java and JavaFX simulation of how fresh produce spoils on its way from a farm to a market in Ghana. You create a batch (for example, tomatoes from Techiman), choose a truck and a storage option, and run the journey hour by hour. FreshTrack shows how fresh the batch is at each stage and how much of it is lost. Then you run the same journey with a refrigerated truck and compare the two results side by side.
-
-Final project for Ashesi University, built by Group 8.
-
----
-
-## Why we built it
-
-A large share of fresh produce in Ghana is lost before it reaches the buyer. Heat, long travel times, open trucks and poor storage all speed up spoilage, and farmers and traders usually learn this only after the loss has happened. FreshTrack lets someone ask simple questions before a trip:
-
-- How long will these tomatoes last on an open truck in the afternoon?
-- What changes if we use a cold room at the market?
+Built as an Object-Oriented Programming course project at Ashesi University (Group 8).
 
 ## Features
 
-- **Four produce types:** tomato, yam, maize, mango, each with its own spoilage behaviour
-- **Two transport types:** open truck, refrigerated truck
-- **Two storage types:** warehouse, cold room
-- **Hourly simulation** that records temperature, freshness and kilograms lost
-- **Side-by-side comparison** of two setups for the same batch
-- **CSV export** of results and import of saved scenarios
-- **JavaFX interface** with setup, simulation, comparison and results screens
+- Four produce types (`Tomato`, `Yam`, `Maize`, `Mango`) with individual spoilage rates and temperature sensitivities
+- Two spoilage models (`LinearSpoilageModel` and `HeatSensitiveSpoilageModel`) implementing `SpoilageModel`
+- Two transport types (`OpenTruck`, `RefrigeratedTruck`) and two storage types (`Warehouse`, `ColdRoom`)
+- Hour-by-hour simulation recording temperature, freshness, and kilograms lost
+- Side-by-side comparison of two cold-chain setups for the same batch
+- CSV import of sample scenarios and CSV export of hourly results via `ResultsExporter`
+- JavaFX desktop GUI (`FreshTrackApp`) with Setup, Simulation, Comparison, and Results tabs
 
-## How it works
+## Object-Oriented Design
 
-A **Batch** holds a produce type, a quantity in kg, and a freshness value from 100 down to 0. A **Journey** is a list of legs, for example: farm storage (2 h) → truck (6 h) → market storage (12 h).
-
-For every hour of every leg, the transport or storage object reports the current temperature, and the `SpoilageModel` works out the freshness loss:
-
-```
-freshness loss per hour = base rate of the produce × temperature factor
-```
-
-The temperature factor rises as the temperature climbs above the produce's ideal range. When freshness reaches a set limit, part of the batch counts as lost.
-
-## Design
-
-| Concept | Where it appears |
+| Concept | Implementation |
 |---|---|
-| Inheritance | `Produce`, `Transport` and `Storage` are abstract classes with concrete subclasses |
-| Interface | `SpoilageModel` is implemented by `LinearSpoilageModel` |
-| Polymorphism | Each produce, transport and storage type overrides its own spoilage rate or temperature rule |
-| Composition | A `Journey` has many `JourneyLeg`s; each leg has a `Transport` or `Storage` |
-| Collections | `HashMap<Batch, List<Condition>>` for results, `ArrayList<JourneyLeg>` for journeys |
-| File I/O | `ResultsExporter` reads and writes CSV |
+| Inheritance | `Produce` (`Tomato`, `Yam`, `Maize`, `Mango`), `Transport` (`OpenTruck`, `RefrigeratedTruck`), `Storage` (`Warehouse`, `ColdRoom`) |
+| Interface | `SpoilageModel` implemented by `LinearSpoilageModel` and `HeatSensitiveSpoilageModel` |
+| Polymorphism | Subclasses override `getBaseRate()`, `tempFactor(double)`, `tempAt(int)`, and `calculateLoss(Produce, double)` |
+| Composition | `Batch` holds a `Produce`; `JourneyLeg` holds a `Transport` or `Storage`; `Journey` holds a list of `JourneyLeg` objects |
+| Collections | `ArrayList<JourneyLeg>`, `List<Condition>`, and `HashMap<Batch, List<Condition>>` |
+| File I/O | `ResultsExporter` reads scenario CSVs and writes hourly result CSVs |
 
-## Build and run
+UML class diagram: [docs/class-diagram.png](docs/class-diagram.png)
 
-You need **JDK 17 or newer** (for example [Temurin](https://adoptium.net/)). You do **not** need to install Maven or JavaFX: the Maven wrapper (`mvnw`) downloads both the first time.
+## Requirements
+
+- **JDK 17 or newer** (Maven and JavaFX dependencies are downloaded automatically by the Maven wrapper)
+
+## Launch Instructions
+
+From the repository root:
 
 ```bash
-git clone https://github.com/kevin-bytes/FreshTrack.git
-cd FreshTrack
-./mvnw javafx:run          # macOS / Linux
-mvnw.cmd javafx:run        # Windows
+# macOS / Linux
+./mvnw javafx:run
+
+# Windows
+mvnw.cmd javafx:run
 ```
 
-Other commands:
+In an IDE (IntelliJ IDEA, VS Code, or Eclipse), open the folder as a Maven project (`pom.xml`) and run the Maven `javafx:run` goal (or run `freshtrack.FreshTrackApp` with JavaFX module arguments configured).
 
-| Command | What it does |
-|---|---|
-| `./mvnw verify` | Compiles everything and runs all tests |
-| `./mvnw test -Dtest=JourneyTest` | Runs one test class |
-| `./mvnw clean` | Deletes the `target/` build folder |
+## Sample Data
 
-**In an IDE:** open the folder as a Maven project (IntelliJ: *File > Open*, pick `pom.xml`). To run from the IDE, run `com.freshtrack.ui.Launcher`, not `FreshTrackApp`.
+Sample CSV files and format documentation:
 
-## Project structure
+- [src/main/resources/data/produce.csv](src/main/resources/data/produce.csv) — reference produce ideal temperature ranges and base spoilage rates
+- [src/main/resources/data/sample-scenario.csv](src/main/resources/data/sample-scenario.csv) — sample Techiman tomato journeys (open truck vs. cold chain), loadable directly from the Setup tab
+- [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md) — column specifications for input and exported CSV files
 
+## Tests
+
+Unit tests are written with JUnit 5 in `src/test/java/freshtrack/`:
+
+- [src/test/java/freshtrack/ProduceTest.java](src/test/java/freshtrack/ProduceTest.java) — produce base rates, heat sensitivity, and yam chilling injury
+- [src/test/java/freshtrack/BatchTest.java](src/test/java/freshtrack/BatchTest.java) — freshness updates, sellable limit loss calculations, and input validation
+- [src/test/java/freshtrack/SimulationAndExporterTest.java](src/test/java/freshtrack/SimulationAndExporterTest.java) — journey validation, simulation runs, spoilage models, and CSV import/export
+
+Run all tests and verify the build:
+
+```bash
+# macOS / Linux
+./mvnw test
+./mvnw verify
+
+# Windows
+mvnw.cmd test
+mvnw.cmd verify
 ```
-src/main/java/com/freshtrack/
-  model/produce/     Produce and its subclasses, Batch, SpoilageModel and its implementations
-  model/transport/   Transport, OpenTruck, RefrigeratedTruck
-  model/storage/     Storage, ColdRoom, Warehouse
-  simulation/        Journey, JourneyLeg, Condition, Simulation, and SimulationEngine (the UI's entry point)
-  data/              ResultsExporter (CSV import and export)
-  ui/                FreshTrackApp, Launcher and the four screens
-src/main/resources/
-  com/freshtrack/ui/ styles.css (and FXML files, if we use them)
-  data/              produce.csv, sample-scenario.csv (format in docs/DATA_FORMAT.md)
-src/test/java/       JUnit 5 tests, same packages as the code they test
+
+To run a single test class:
+
+```bash
+./mvnw test -Dtest=BatchTest
 ```
 
-The `ui` package only talks to `simulation.SimulationEngine`, `Scenario`, `Results` and `Condition`. It never imports `model` or `data` classes. `PackageBoundaryTest` fails the build if it does.
+## Project Structure
 
-## Data and accuracy
-
-Shelf-life and temperature values are **approximate**. Real shelf-life data for Ghanaian routes is hard to find, so we use approximate values from published guides, keep them in one place (`src/main/resources/data/produce.csv`), and list their sources. FreshTrack is a learning and demonstration tool, not a scientific one.
-
-## Scope
-
-FreshTrack uses a simple time-and-temperature spoilage formula. It does **not** model humidity, bruising or ethylene, does **not** use live weather or GPS data, and leaves out random events such as truck breakdowns until the core simulation is stable.
-
-## Team
-
-| Member | Focus |
-|---|---|
-| Crista | Produce hierarchy, base spoilage rates, spoilage models |
-| Stephen Mensah | Transport and Storage temperature rules, shelf-life data and sources |
-| Abdoul-Latif | JavaFX interface |
-| Kevin Einstein | Repository, UML diagrams, CSV import and export |
-
-Journey, Simulation and testing are shared. Everyone writes logic code.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: work on your own `feature/<area>` branch, open a pull request into `main`, and never push to `main` directly.
-
-## Roadmap
-
-| Week | Goal |
-|---|---|
-| 1 | Core model and console version |
-| 2 | Journey and simulation logic, custom exceptions, first tests |
-| 3 | JavaFX interface connected to the logic |
-| 4 | CSV import and export, polish, final UML, demo |
+```text
+FreshTrack/
+  pom.xml                                    Maven configuration (Java 17, JavaFX 21, JUnit 5)
+  mvnw / mvnw.cmd                            Maven wrapper scripts
+  docs/
+    class-diagram.png                        UML class diagram
+    DATA_FORMAT.md                           CSV format specification
+  src/
+    main/
+      java/freshtrack/
+        Produce.java                         Abstract produce class
+        Tomato.java, Yam.java,
+        Maize.java, Mango.java               Produce subclasses
+        Batch.java                           Produce batch, freshness, and lost kg logic
+        SpoilageModel.java                   Spoilage calculation interface
+        LinearSpoilageModel.java             Linear temperature spoilage model
+        HeatSensitiveSpoilageModel.java      Accelerated heat spoilage model
+        Transport.java                       Abstract transport class
+        OpenTruck.java,
+        RefrigeratedTruck.java               Transport subclasses
+        Storage.java                         Abstract storage class
+        Warehouse.java, ColdRoom.java        Storage subclasses
+        JourneyLeg.java                      Single transport or storage leg
+        Journey.java                         Ordered list of journey legs
+        Condition.java                       Hourly temperature and freshness snapshot
+        Simulation.java                      Runs a Batch through a Journey hour by hour
+        ResultsExporter.java                 CSV reader and writer
+        InvalidJourneyException.java         Validation exception
+        FreshTrackApp.java                   JavaFX GUI entry point
+      resources/
+        com/freshtrack/ui/styles.css         JavaFX stylesheet
+        data/produce.csv                     Sample produce reference values
+        data/sample-scenario.csv             Sample journey scenarios
+    test/
+      java/freshtrack/
+        ProduceTest.java
+        BatchTest.java
+        SimulationAndExporterTest.java
+```
