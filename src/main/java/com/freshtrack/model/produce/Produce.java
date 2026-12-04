@@ -1,48 +1,56 @@
 package com.freshtrack.model.produce;
 
-/**
- * A type of fresh produce with its own spoilage behaviour.
- * Subclasses (Tomato, Yam, Maize, Mango) set the values and override {@link #getBaseRate()}.
- *
- * Owner area: model.produce
- */
 public abstract class Produce {
 
-    protected String name;
-    /** Lowest temperature (deg C) of the ideal storage range. */
-    protected double idealMin;
-    /** Highest temperature (deg C) of the ideal storage range. */
-    protected double idealMax;
-    /** Freshness points lost per hour inside the ideal range. */
-    protected double baseRate;
+    public static final double DEFAULT_SELLABLE_LIMIT = 60.0;
 
+    protected final String name;
+    protected final double idealMin;
+    protected final double idealMax;
+    protected final double baseRate;
+    private final double heatSensitivity;
+
+    /** Same as the 5-value constructor, with no extra heat sensitivity (keeps the shared base's 4-value constructor working). */
     protected Produce(String name, double idealMin, double idealMax, double baseRate) {
+        this(name, idealMin, idealMax, baseRate, 0.0);
+    }
+
+    protected Produce(String name, double idealMin, double idealMax, double baseRate, double heatSensitivity){
+        if(name == null || name.isBlank()) throw new IllegalArgumentException("Name required");
+        if(idealMin > idealMax) throw new IllegalArgumentException("idealMin must be <= idealMax");
         this.name = name;
         this.idealMin = idealMin;
         this.idealMax = idealMax;
         this.baseRate = baseRate;
+        this.heatSensitivity = heatSensitivity;
     }
 
-    public String getName() {
+
+    public abstract double getBaseRate();
+
+    public double tempFactor(double t){
+        if(t <= idealMax) return 1.0;
+        return 1.0 + heatSensitivity*(t - idealMax);
+    }
+
+    public double getSellableLimit(){
+        return DEFAULT_SELLABLE_LIMIT;
+    }
+
+    public String getName(){
         return name;
     }
 
-    public double getIdealMin() {
+    public double getIdealMin(){
         return idealMin;
     }
 
-    public double getIdealMax() {
+    public double getIdealMax(){
         return idealMax;
-    }
+    } 
 
-    /** Freshness points lost per hour inside the ideal range. */
-    public abstract double getBaseRate();
-
-    /**
-     * How much faster this produce spoils at temperature {@code t} (deg C).
-     * 1.0 inside the ideal range, higher outside it.
-     */
-    public double tempFactor(double t) {
-        throw new UnsupportedOperationException("TODO: Produce.tempFactor");
+    @Override
+    public String toString(){
+        return name;
     }
 }
