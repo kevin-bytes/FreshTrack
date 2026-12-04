@@ -26,4 +26,9 @@ public class Condition {
     public double getFreshness() {
         return freshness;
     }
+
+    @Override
+    public String toString() {
+        return String.format("Hour %d, %.1f C, freshness %.1f", hour, temperature, freshness);
+    }
 }
