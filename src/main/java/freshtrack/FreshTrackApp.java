@@ -11,6 +11,7 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Spinner;
@@ -124,36 +125,24 @@ public class FreshTrackApp extends Application {
         Label title = new Label("Journey Setup");
         title.getStyleClass().add("title");
 
-        produceBox.getItems().addAll("Tomato", "Yam", "Maize", "Mango");
-        produceBox.setValue("Tomato");
-        transportBox.getItems().addAll("Open truck", "Refrigerated truck");
-        transportBox.setValue("Open truck");
-        storageBox.getItems().addAll("Warehouse", "Cold room");
-        storageBox.setValue("Warehouse");
-        modelBox.getItems().addAll("Linear", "Heat-sensitive");
-        modelBox.setValue("Linear");
+        setOptionsAndSelectFirst(produceBox, "Tomato", "Yam", "Maize", "Mango");
+        setOptionsAndSelectFirst(transportBox, "Open truck", "Refrigerated truck");
+        setOptionsAndSelectFirst(storageBox, "Warehouse", "Cold room");
+        setOptionsAndSelectFirst(modelBox, "Linear", "Heat-sensitive");
         transportHoursBox.setEditable(true);
         storageHoursBox.setEditable(true);
 
         GridPane grid = new GridPane();
         grid.setHgap(14);
         grid.setVgap(10);
-        grid.add(new Label("Produce:"), 0, 0);
-        grid.add(produceBox, 1, 0);
-        grid.add(new Label("Origin:"), 0, 1);
-        grid.add(originField, 1, 1);
-        grid.add(new Label("Quantity (kg):"), 0, 2);
-        grid.add(quantityField, 1, 2);
-        grid.add(new Label("Transport:"), 0, 3);
-        grid.add(transportBox, 1, 3);
-        grid.add(new Label("Transport Hours:"), 0, 4);
-        grid.add(transportHoursBox, 1, 4);
-        grid.add(new Label("Storage:"), 0, 5);
-        grid.add(storageBox, 1, 5);
-        grid.add(new Label("Storage Hours:"), 0, 6);
-        grid.add(storageHoursBox, 1, 6);
-        grid.add(new Label("Spoilage Model:"), 0, 7);
-        grid.add(modelBox, 1, 7);
+        addFormRow(grid, 0, "Produce:", produceBox);
+        addFormRow(grid, 1, "Origin:", originField);
+        addFormRow(grid, 2, "Quantity (kg):", quantityField);
+        addFormRow(grid, 3, "Transport:", transportBox);
+        addFormRow(grid, 4, "Transport Hours:", transportHoursBox);
+        addFormRow(grid, 5, "Storage:", storageBox);
+        addFormRow(grid, 6, "Storage Hours:", storageHoursBox);
+        addFormRow(grid, 7, "Spoilage Model:", modelBox);
 
         VBox card = new VBox(grid);
         card.getStyleClass().add("card");
@@ -217,17 +206,9 @@ public class FreshTrackApp extends Application {
         barBox.getStyleClass().add("card");
         freshBar.setMaxWidth(Double.MAX_VALUE);
 
-        NumberAxis xAxis = new NumberAxis();
-        xAxis.setLabel("Hour");
-        NumberAxis yAxis = new NumberAxis(0, 105, 10);
-        LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
-        chart.setCreateSymbols(false);
-        chart.setAnimated(false);
-        chart.setPrefHeight(260);
         simFreshSeries.setName("Freshness (%)");
         simTempSeries.setName("Temperature (°C)");
-        chart.getData().add(simFreshSeries);
-        chart.getData().add(simTempSeries);
+        LineChart<Number, Number> chart = createLineChart(260, simFreshSeries, simTempSeries);
 
         playPauseBtn.setDisable(true);
         stepBtn.setDisable(true);
@@ -244,20 +225,16 @@ public class FreshTrackApp extends Application {
         Label title = new Label("Comparison");
         title.getStyleClass().add("title");
 
-        compProduceBox.getItems().addAll("Tomato", "Yam", "Maize", "Mango");
-        compProduceBox.setValue("Tomato");
-        compModelBox.getItems().addAll("Linear", "Heat-sensitive");
-        compModelBox.setValue("Linear");
+        setOptionsAndSelectFirst(compProduceBox, "Tomato", "Yam", "Maize", "Mango");
+        setOptionsAndSelectFirst(compModelBox, "Linear", "Heat-sensitive");
         compQtyField.setPrefWidth(75);
 
-        transABox.getItems().addAll("Open truck", "Refrigerated truck");
-        transABox.setValue("Open truck");
-        storABox.getItems().addAll("Warehouse", "Cold room");
-        storABox.setValue("Warehouse");
+        setOptionsAndSelectFirst(transABox, "Open truck", "Refrigerated truck");
+        setOptionsAndSelectFirst(storABox, "Warehouse", "Cold room");
 
-        transBBox.getItems().addAll("Open truck", "Refrigerated truck");
+        setOptionsAndSelectFirst(transBBox, "Open truck", "Refrigerated truck");
         transBBox.setValue("Refrigerated truck");
-        storBBox.getItems().addAll("Warehouse", "Cold room");
+        setOptionsAndSelectFirst(storBBox, "Warehouse", "Cold room");
         storBBox.setValue("Cold room");
 
         transHoursA.setEditable(true);
@@ -287,17 +264,9 @@ public class FreshTrackApp extends Application {
         compBanner.setMaxWidth(Double.MAX_VALUE);
         compError.getStyleClass().add("error-label");
 
-        NumberAxis xAxis = new NumberAxis();
-        xAxis.setLabel("Hour");
-        NumberAxis yAxis = new NumberAxis(0, 105, 10);
-        LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
-        chart.setCreateSymbols(false);
-        chart.setAnimated(false);
-        chart.setPrefHeight(250);
         compSeriesA.setName("Setup A");
         compSeriesB.setName("Setup B");
-        chart.getData().add(compSeriesA);
-        chart.getData().add(compSeriesB);
+        LineChart<Number, Number> chart = createLineChart(250, compSeriesA, compSeriesB);
 
         root.getChildren().addAll(title, topBar, row, compError, compBanner, chart);
         return root;
@@ -370,11 +339,9 @@ public class FreshTrackApp extends Application {
 
             tabs.getSelectionModel().select(simTab);
         } catch (NumberFormatException e) {
-            setupFeedback.getStyleClass().setAll("error-label");
-            setupFeedback.setText("Quantity and hours must be valid numbers.");
+            showError(setupFeedback, "Quantity and hours must be valid numbers.");
         } catch (InvalidJourneyException | IllegalArgumentException ex) {
-            setupFeedback.getStyleClass().setAll("error-label");
-            setupFeedback.setText(ex.getMessage());
+            showError(setupFeedback, ex.getMessage());
         }
     }
 
@@ -394,8 +361,7 @@ public class FreshTrackApp extends Application {
             runComparison();
             tabs.getSelectionModel().select(compTab);
         } catch (NumberFormatException e) {
-            setupFeedback.getStyleClass().setAll("error-label");
-            setupFeedback.setText("Hours must be valid whole numbers.");
+            showError(setupFeedback, "Hours must be valid whole numbers.");
         }
     }
 
@@ -439,9 +405,9 @@ public class FreshTrackApp extends Application {
                 compSeriesB.getData().add(new XYChart.Data<>(c.getHour(), c.getFreshness()));
             }
         } catch (NumberFormatException e) {
-            compError.setText("Quantity and hours must be valid numbers.");
+            showError(compError, "Quantity and hours must be valid numbers.");
         } catch (InvalidJourneyException | IllegalArgumentException ex) {
-            compError.setText(ex.getMessage());
+            showError(compError, ex.getMessage());
         }
     }
 
@@ -594,6 +560,36 @@ public class FreshTrackApp extends Application {
         return journey;
     }
 
+    private void setOptionsAndSelectFirst(ComboBox<String> box, String... options) {
+        box.getItems().setAll(options);
+        box.setValue(options[0]);
+    }
+
+    private static void addFormRow(GridPane grid, int row, String label, Control control) {
+        grid.add(new Label(label), 0, row);
+        grid.add(control, 1, row);
+    }
+
+    private LineChart<Number, Number> createLineChart(
+            int height, XYChart.Series<Number, Number> firstSeries, XYChart.Series<Number, Number> secondSeries) {
+        NumberAxis xAxis = new NumberAxis();
+        xAxis.setLabel("Hour");
+        NumberAxis yAxis = new NumberAxis(0, 105, 10);
+
+        LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
+        chart.setCreateSymbols(false);
+        chart.setAnimated(false);
+        chart.setPrefHeight(height);
+        chart.getData().add(firstSeries);
+        chart.getData().add(secondSeries);
+        return chart;
+    }
+
+    private void showError(Label label, String message) {
+        label.getStyleClass().setAll("error-label");
+        label.setText(message);
+    }
+
     private Produce createProduce(String type) {
         return switch (type) {
             case "Tomato" -> new Tomato();
@@ -651,14 +647,10 @@ public class FreshTrackApp extends Application {
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(8);
-        grid.add(new Label("Transport:"), 0, 0);
-        grid.add(tBox, 1, 0);
-        grid.add(new Label("Hours:"), 0, 1);
-        grid.add(tHours, 1, 1);
-        grid.add(new Label("Storage:"), 0, 2);
-        grid.add(sBox, 1, 2);
-        grid.add(new Label("Hours:"), 0, 3);
-        grid.add(sHours, 1, 3);
+        addFormRow(grid, 0, "Transport:", tBox);
+        addFormRow(grid, 1, "Hours:", tHours);
+        addFormRow(grid, 2, "Storage:", sBox);
+        addFormRow(grid, 3, "Hours:", sHours);
         outcome.getStyleClass().add("status-label");
         box.getChildren().addAll(title, grid, outcome);
         return box;
