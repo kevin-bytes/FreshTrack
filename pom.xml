@@ -15,7 +15,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.5</javafx.version>
         <junit.version>5.11.3</junit.version>
-        <main.class>com.freshtrack.ui.FreshTrackApp</main.class>
+        <main.class>freshtrack.FreshTrackApp</main.class>
     </properties>
 
     <dependencies>
